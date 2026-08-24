@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manha Diagnostic X Ray Center — Vijayapura | Home Visit &amp; Advanced Imaging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #070b12;
+    --panel-bg: rgba(13, 22, 35, 0.72);
+    --panel-border: rgba(0, 242, 254, 0.22);
+    --panel-hover: rgba(18, 32, 51, 0.88);
+    --text-main: #f0f6fc;
+    --text-muted: #94a3b8;
+    --cyan: #00f2fe;
+    --teal: #00e5ff;
+    --teal-glow: rgba(0, 242, 254, 0.4);
+    --amber: #ffb800;
+    --amber-glow: rgba(255, 184, 0, 0.4);
+    --red-accent: #ff4757;
+    --green-accent: #2ed573;
+    --radius: 10px;
+    --glass-blur: blur(16px);
+  }
+
+  [data-theme="light"] {
+    --bg-dark: #f1f5f9;
+    --panel-bg: rgba(255, 255, 255, 0.85);
+    --panel-border: rgba(0, 150, 170, 0.25);
+    --panel-hover: rgba(255, 255, 255, 0.98);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --cyan: #00838f;
+    --teal: #0097a7;
+    --teal-glow: rgba(0, 151, 167, 0.25);
+    --amber: #d97706;
+    --amber-glow: rgba(217, 119, 6, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  /* ---------- Background & Overlay ---------- */
+  .video-bg-container {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    background: var(--bg-dark);
+  }
+
+  .video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: 
+      radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.12), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(255, 184, 0, 0.08), transparent 45%),
+      linear-gradient(180deg, rgba(7, 11, 18, 0.85) 0%, rgba(7, 11, 18, 0.68) 50%, rgba(7, 11, 18, 0.92) 100%);
+    backdrop-filter: blur(2px);
+  }
+
+  [data-theme="light"] .video-overlay {
+    background: 
+      radial-gradient(circle at 15% 15%, rgba(0, 147, 167, 0.08), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.05), transparent 45%),
+      linear-gradient(180deg, rgba(241, 245, 249, 0.85) 0%, rgba(241, 245, 249, 0.72) 50%, rgba(241, 245, 249, 0.92) 100%);
+  }
+
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: 
+      linear-gradient(rgba(0, 242, 254, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.035) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse at center, #000 40%, transparent 90%);
+  }
+
+  /* Canvas Particle Background */
+  #fallbackCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  ::selection { background: var(--cyan); color: #000; }
+
+  /* Focus styling */
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  /* ---------- Top HUD Strip ---------- */
+  .hud-topstrip {
+    background: rgba(7, 11, 18, 0.88);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 8px 0;
+    position: relative;
+    z-index: 60;
+  }
+  .hud-topstrip .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hud-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--cyan);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(0, 242, 254, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+  }
+
+  /* Control buttons in header */
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ctrl-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    color: var(--text-main);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .ctrl-btn:hover {
+    background: var(--cyan);
+    color: #000;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px var(--teal-glow);
+  }
+
+  /* ---------- Nav Header ---------- */
+  header.site {
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background 0.3s ease;
+  }
+  .navrow { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 16px var(--teal-glow);
+    flex-shrink: 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .brand-logo-img:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 24px var(--cyan);
+  }
+  
+  .brand-name { font-family: 'Space Grotesk'; font-weight: 700; font-size: 17px; line-height: 1.1; letter-spacing: 0.02em; }
+  .brand-sub { font-family: 'IBM Plex Mono'; font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-muted); }
+
+  nav.links { display: flex; gap: 32px; font-size: 14px; font-weight: 500; }
+  nav.links a { position: relative; padding: 6px 0; color: var(--text-main); transition: color 0.2s ease; }
+  nav.links a::after {
+    content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: var(--cyan); transition: right 0.25s ease;
+  }
+  nav.links a:hover { color: var(--cyan); }
+  nav.links a:hover::after { right: 0; }
+
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    color: #000; font-size: 13.5px; font-weight: 700;
+    padding: 10px 18px; border-radius: var(--radius);
+    box-shadow: 0 0 16px var(--teal-glow);
+    transition: all 0.25s ease;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 0 24px var(--teal-glow); }
+
+  /* Mobile menu button */
+  .menu-toggle {
+    display: none; background: transparent; border: none; cursor: pointer; padding: 6px;
+    flex-direction: column; gap: 5px; width: 38px; height: 38px; justify-content: center; align-items: center;
+  }
+  .menu-toggle .hamburger-bar {
+    display: block; width: 24px; height: 2px; background: var(--text-main); transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .menu-toggle.active .hamburger-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle.active .hamburger-bar:nth-child(2) { opacity: 0; }
+  .menu-toggle.active .hamburger-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Mobile Overlay Nav */
+  .mobile-nav {
+    position: fixed; inset: 0; z-index: 99;
+    background: var(--bg-dark); opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px;
+  }
+  .mobile-nav.active { opacity: 1; pointer-events: auto; }
+  .mobile-nav-content { display: flex; flex-direction: column; gap: 24px; text-align: center; width: 100%; max-width: 320px; }
+  .mobile-link { font-family: 'Space Grotesk'; font-size: 24px; font-weight: 600; color: var(--text-main); }
+  .mobile-link:hover { color: var(--cyan); }
+
+  /* ---------- Glass Card Standard ---------- */
+  .glass-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--radius);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glass-card:hover {
+    background: var(--panel-hover);
+    border-color: rgba(0, 242, 254, 0.45);
+    box-shadow: 0 12px 30px -10px rgba(0, 242, 254, 0.15);
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px;
+    padding: 14px 24px; border-radius: var(--radius); border: 1.5px solid transparent; cursor: pointer;
+    transition: all 0.25s ease; text-transform: uppercase; letter-spacing: 0.04em;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #00f2fe 0%, #00c6ff 100%);
+    color: #040914; font-weight: 700; border: none;
+    box-shadow: 0 8px 24px -6px rgba(0, 242, 254, 0.6);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -6px rgba(0, 242, 254, 0.8);
+    background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%);
+  }
+  .btn-amber {
+    background: linear-gradient(135deg, #ffb800 0%, #ff8c00 100%);
+    color: #000; font-weight: 700; border: none;
+    box-shadow: 0 8px 24px -6px rgba(255, 184, 0, 0.5);
+  }
+  .btn-amber:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -6px rgba(255, 184, 0, 0.7);
+  }
+  .btn-outline {
+    border: 1.5px solid var(--panel-border); color: var(--text-main); background: rgba(255, 255, 255, 0.03);
+  }
+  .btn-outline:hover {
+    border-color: var(--cyan); color: var(--cyan); background: rgba(0, 242, 254, 0.08); transform: translateY(-2px);
+  }
+
+  /* ---------- Hero Section ---------- */
+  .hero { padding: 64px 0 60px; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    font-family: 'IBM Plex Mono'; font-size: 12px; letter-spacing: 0.14em; color: var(--cyan);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px; text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  .hero h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.08; margin-bottom: 22px; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+  .hero h1 em { color: var(--cyan); font-style: normal; text-shadow: 0 0 18px var(--teal-glow); }
+  .hero .tagline { font-size: 18px; color: var(--text-muted); max-width: 52ch; margin-bottom: 32px; line-height: 1.6; }
+
+  /* Readout Telemetry HUD */
+  .readout {
+    display: grid; grid-template-columns: repeat(3, auto); gap: 0; border: 1px solid var(--panel-border);
+    margin-bottom: 34px; width: fit-content; max-width: 100%; border-radius: var(--radius);
+    background: var(--panel-bg); backdrop-filter: var(--glass-blur); overflow: hidden;
+  }
+  .readout .field { padding: 14px 22px; border-right: 1px solid var(--panel-border); }
+  .readout .field:last-child { border-right: none; }
+  .readout .k { font-family: 'IBM Plex Mono'; font-size: 10.5px; letter-spacing: 0.12em; color: var(--text-muted); display: block; margin-bottom: 4px; }
+  .readout .v { font-family: 'IBM Plex Mono'; font-size: 15px; font-weight: 700; color: var(--text-main); }
+  .readout .v.live { color: var(--cyan); }
+
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* 3D / Video Hologram Scan Frame */
+  .scan-frame {
+    position: relative; aspect-ratio: 4/4.8; border: 1px solid var(--panel-border);
+    border-radius: var(--radius); background: rgba(9, 16, 26, 0.75);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 242, 254, 0.1);
+    overflow: hidden;
+  }
+  .scan-frame .corner { position: absolute; width: 20px; height: 20px; border: 2px solid var(--cyan); z-index: 5; pointer-events: none; }
+  .scan-frame .corner.tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .scan-frame .corner.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+  .scan-frame .corner.bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+  .scan-frame .corner.br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+  
+  .hero-scan-video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    z-index: 2; opacity: 0.95; transition: opacity 0.5s ease;
+    pointer-events: none; /* Prevents Edge/Chrome video hover overlay buttons */
+  }
+  #hero3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 3px; z-index: 4; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--cyan) 30%, var(--amber) 50%, var(--cyan) 70%, transparent);
+    box-shadow: 0 0 20px 3px var(--cyan);
+    animation: sweep 4s ease-in-out infinite;
+    mix-blend-mode: screen;
+  }
+  @keyframes sweep { 0% { top: 4%; } 50% { top: 94%; } 100% { top: 4%; } }
+
+  .scan-caption {
+    position: absolute; bottom: 14px; left: 16px; right: 16px; z-index: 5;
+    font-family: 'IBM Plex Mono'; font-size: 11px; letter-spacing: 0.08em; color: var(--cyan);
+    display: flex; justify-content: space-between; background: rgba(7, 11, 18, 0.7); padding: 8px 12px;
+    border-radius: 4px; border: 1px solid rgba(0, 242, 254, 0.2); pointer-events: none;
+  }
+
+  /* ---------- Section Header ---------- */
+  section { padding: 80px 0; position: relative; }
+  .section-head { max-width: 680px; margin-bottom: 48px; }
+  .section-head .eyebrow { margin-bottom: 12px; }
+  .section-head h2 { font-size: clamp(28px, 3.2vw, 40px); margin-bottom: 14px; }
+  .section-head p { color: var(--text-muted); font-size: 16.5px; }
+
+  /* ---------- Modality Services Grid ---------- */
+  .svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .svc-card { padding: 32px 26px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+  .svc-tag { font-family: 'IBM Plex Mono'; font-size: 10.5px; letter-spacing: 0.1em; color: var(--cyan); margin-bottom: 16px; display: block; }
+  .svc-icon { width: 36px; height: 36px; margin-bottom: 20px; color: var(--cyan); filter: drop-shadow(0 0 8px var(--teal-glow)); }
+  .svc-card h3 { font-size: 18px; margin-bottom: 10px; }
+  .svc-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 22px; }
+  .svc-card .btn-modal {
+    margin-top: auto; font-size: 12px; padding: 8px 14px; background: rgba(0, 242, 254, 0.1);
+    color: var(--cyan); border: 1px solid var(--panel-border); border-radius: 4px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; display: inline-flex; align-items: center; justify-content: space-between;
+    transition: all 0.2s ease;
+  }
+  .svc-card:hover .btn-modal { background: var(--cyan); color: #000; border-color: var(--cyan); }
+
+  /* ---------- Smart Symptom-to-Test Matcher Tool ---------- */
+  .matcher-section {
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    backdrop-filter: var(--glass-blur); border-radius: var(--radius); padding: 40px; margin-top: 50px;
+  }
+  .matcher-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+  .symptom-chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+  .chip {
+    padding: 10px 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--panel-border); font-family: 'IBM Plex Mono'; font-size: 13px;
+    color: var(--text-main); cursor: pointer; transition: all 0.25s ease;
+  }
+  .chip:hover, .chip.active {
+    background: var(--cyan); color: #000; border-color: var(--cyan); font-weight: 700;
+    box-shadow: 0 0 16px var(--teal-glow);
+  }
+  .matcher-result {
+    background: rgba(7, 11, 18, 0.6); border: 1px solid var(--panel-border); border-radius: 8px; padding: 24px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 20px; align-items: center;
+  }
+  .res-box label { font-family: 'IBM Plex Mono'; font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; letter-spacing: 0.08em; }
+  .res-box div { font-size: 15px; font-weight: 600; color: var(--cyan); }
+
+  /* ---------- Sample Report Demo Tracker HUD ---------- */
+  .report-hud-container {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; margin-top: 40px;
+  }
+  .report-input-panel { padding: 36px; }
+  .hud-input-group { display: flex; gap: 12px; margin-top: 20px; }
+  .hud-input {
+    flex: 1; background: rgba(7, 11, 18, 0.8); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 14px 18px; font-family: 'IBM Plex Mono'; font-size: 14px;
+    color: var(--cyan); outline: none; transition: border-color 0.2s ease;
+  }
+  .hud-input:focus { border-color: var(--cyan); box-shadow: 0 0 12px var(--teal-glow); }
+
+  .report-preview-box {
+    background: rgba(9, 16, 26, 0.9); border: 1px dashed var(--cyan); border-radius: var(--radius);
+    padding: 28px; font-family: 'IBM Plex Mono', monospace; position: relative;
+    transition: transform 0.2s ease;
+  }
+  .report-header-badge { display: flex; justify-content: space-between; margin-bottom: 18px; border-bottom: 1px solid rgba(0, 242, 254, 0.2); padding-bottom: 12px; font-size: 12px; color: var(--text-muted); }
+  .report-metric-row { display: flex; justify-content: space-between; margin: 12px 0; font-size: 13.5px; }
+  .report-bar { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .report-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 88%; }
+  .signed-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--green-accent); font-size: 11.5px; margin-top: 18px; }
+
+  /* ---------- Reviews Section ---------- */
+  .reviews-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 32px; }
+  .review-card { padding: 28px; }
+  .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .stars { color: var(--amber); letter-spacing: 2px; font-size: 16px; margin-bottom: 4px; }
+  .review-badge {
+    font-family: 'IBM Plex Mono'; font-size: 10.5px; letter-spacing: 0.08em; color: var(--cyan);
+    background: rgba(0, 242, 254, 0.1); border: 1px solid var(--panel-border); padding: 4px 10px; border-radius: 4px;
+  }
+
+  /* ---------- Contact & Hours ---------- */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--panel-border); border-radius: var(--radius); overflow: hidden; }
+  .contact-panel { padding: 44px; background: var(--panel-bg); backdrop-filter: var(--glass-blur); }
+  .contact-panel.dark { background: rgba(5, 9, 16, 0.9); }
+  .contact-list { list-style: none; margin-top: 24px; }
+  .contact-list li { display: flex; gap: 16px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--panel-border); }
+  .contact-list li:first-child { border-top: none; }
+  .contact-list svg { width: 20px; height: 20px; color: var(--amber); flex-shrink: 0; margin-top: 2px; }
+  .contact-list .cl-k { font-family: 'IBM Plex Mono'; font-size: 11px; letter-spacing: 0.1em; color: var(--text-muted); display: block; margin-bottom: 4px; }
+  .contact-list .cl-v { font-size: 16px; font-weight: 600; color: var(--text-main); }
+
+  /* ---------- Floating Quick Action Dock ---------- */
+  .floating-hud-dock {
+    position: fixed; bottom: 24px; right: 24px; z-index: 80;
+    display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
+  }
+  .dock-btn {
+    width: 52px; height: 52px; border-radius: 50%; background: rgba(7, 11, 18, 0.85);
+    border: 1.5px solid var(--cyan); color: var(--cyan); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px var(--teal-glow); cursor: pointer;
+    backdrop-filter: blur(12px); transition: all 0.25s ease; text-decoration: none; position: relative;
+  }
+  .dock-btn:hover {
+    transform: scale(1.1); background: var(--cyan); color: #000; box-shadow: 0 0 26px var(--cyan);
+  }
+  .dock-btn svg { width: 22px; height: 22px; }
+  .dock-label {
+    position: absolute; right: 62px; background: rgba(7, 11, 18, 0.9); color: var(--text-main);
+    padding: 6px 12px; border-radius: 4px; border: 1px solid var(--panel-border);
+    font-family: 'IBM Plex Mono'; font-size: 11px; white-space: nowrap; pointer-events: none;
+    opacity: 0; transform: translateX(10px); transition: all 0.2s ease;
+  }
+  .dock-btn:hover .dock-label { opacity: 1; transform: translateX(0); }
+
+  /* ---------- Modal Dialog ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(3, 6, 12, 0.85);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    background: var(--panel-bg); border: 1px solid var(--cyan); border-radius: var(--radius);
+    max-width: 620px; width: 100%; padding: 36px; max-height: 90vh; overflow-y: auto;
+    position: relative; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--teal-glow);
+    transform: scale(0.95); transition: transform 0.3s ease;
+  }
+  .modal-overlay.active .modal-box { transform: scale(1); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px; background: transparent; border: none;
+    color: var(--text-muted); cursor: pointer; padding: 6px; transition: color 0.2s ease;
+  }
+  .modal-close:hover { color: var(--cyan); }
+
+  /* ---------- Footer ---------- */
+  footer {
+    background: rgba(5, 9, 16, 0.95); border-top: 1px solid var(--panel-border);
+    color: var(--text-muted); padding: 40px 0; font-size: 13px; position: relative; z-index: 10;
+  }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+
+  /* Scroll Reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* Media Queries */
+  @media (max-width: 960px) {
+    nav.links, .nav-cta { display: none; }
+    .menu-toggle { display: flex; }
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .svc-grid { grid-template-columns: repeat(2, 1fr); }
+    .report-hud-container { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .matcher-result { grid-template-columns: 1fr 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 18px; }
+    .hero h1 { font-size: clamp(30px, 8vw, 42px); }
+    .readout { grid-template-columns: 1fr; width: 100%; }
+    .readout .field { border-right: none; border-bottom: 1px solid var(--panel-border); }
+    .readout .field:last-child { border-bottom: none; }
+    .svc-grid { grid-template-columns: 1fr; }
+    .matcher-result { grid-template-columns: 1fr; }
+    .cta-row { flex-direction: column; }
+    .cta-row .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background Layer with Overlay (No Background Video) -->
+<div class="video-bg-container">
+  <canvas id="fallbackCanvas"></canvas>
+</div>
+<div class="video-overlay"></div>
+<div class="grid-overlay"></div>
+
+<!-- Top Status HUD Strip -->
+<div class="hud-topstrip">
+  <div class="wrap">
+    <div class="hud-status-badge">
+      <span class="pulse-dot"></span>
+      MANHA DIAGNOSTIC X RAY CENTER — MEENAXI CHOWK, VIJAYAPURA
+    </div>
+    <div class="top-controls">
+      <span>🛵 HOME VISIT X-RAY AVAILABLE · 24x7 RADIOGRAPHY</span>
+      <button class="ctrl-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+        <span id="themeIcon">☀️</span> <span id="themeText">LIGHT</span>
+      </button>
+      <button class="ctrl-btn" id="sfxToggleBtn" title="Toggle UI Audio SFX">
+        <span id="sfxIcon">🔊</span> SFX ON
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Header / Navigation -->
+<header class="site">
+  <div class="wrap navrow">
+    <div class="brand">
+      <img src="logo.jpg" alt="Manha Diagnostic X Ray Center Logo" class="brand-logo-img">
+      <div>
+        <div class="brand-name">MANHA DIAGNOSTIC X RAY CENTER</div>
+        <div class="brand-sub">24x7 DIGITAL RADIOGRAPHY &amp; HOME VISIT X-RAY</div>
+      </div>
+    </div>
+    <nav class="links">
+      <a href="#services" onclick="playSfx('click')">Services</a>
+      <a href="#homevisit" onclick="playSfx('click')">Home Visit X-Ray</a>
+      <a href="#ratechart" onclick="playSfx('click')">Procedures</a>
+      <a href="#matcher" onclick="playSfx('click')">Test Finder</a>
+      <a href="#about" onclick="playSfx('click')">About</a>
+      <a href="#contact" onclick="playSfx('click')">Contact</a>
+    </nav>
+    <a class="nav-cta" href="tel:08352324613" onclick="playSfx('action')">
+      <span>CALL 08352-324613</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Navigation Overlay -->
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-content">
+    <a href="#services" class="mobile-link">Services</a>
+    <a href="#homevisit" class="mobile-link">Home Visit X-Ray</a>
+    <a href="#ratechart" class="mobile-link">Procedures</a>
+    <a href="#matcher" class="mobile-link">Test Finder</a>
+    <a href="#about" class="mobile-link">About Us</a>
+    <a href="#contact" class="mobile-link">Contact Desk</a>
+    <a class="btn btn-primary" href="tel:08352324613" style="margin-top:20px;">
+      📞 Call 08352 324613
+    </a>
+  </div>
+</div>
+
+<!-- Main Hero Section -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,184,0,0.12); border:1px solid var(--amber); color:var(--amber); padding:6px 14px; border-radius:20px; font-family:'IBM Plex Mono'; font-size:12px; font-weight:700; margin-bottom:16px;">
+        🛵 MAIN SERVICE: HOME VISIT X-RAY SERVICE AT YOUR DOORSTEP
+      </div>
+      <div class="eyebrow">24x7 DIGITAL RADIOGRAPHY SYSTEM · VIJAYAPURA</div>
+      <h1>Clear scans.<br>Honest reports.<br><em>Precision you trust.</em></h1>
+      <p class="tagline">Manha Diagnostic X Ray Center provides 24x7 Digital Radiography, Specialized Home Visit X-Ray Service at your doorstep, Barium and Contrast procedures at Meenaxi Chowk, Vijayapura.</p>
+
+      <div class="readout">
+        <div class="field">
+          <span class="k">FACILITY STATUS</span>
+          <span class="v live">● ACTIVE DESK</span>
+        </div>
+        <div class="field">
+          <span class="k">PRIMARY SERVICE</span>
+          <span class="v" style="color:var(--amber);">HOME VISIT X-RAY</span>
+        </div>
+        <div class="field">
+          <span class="k">LOCATION</span>
+          <span class="v">MEENAXI CHOWK</span>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="tel:08352324613" onclick="playSfx('action')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.902.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.908.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          CALL 08352-324613
+        </a>
+        <a class="btn btn-amber" href="https://wa.me/919980362546" target="_blank" rel="noopener" onclick="playSfx('action')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          WHATSAPP ENQUIRY
+        </a>
+        <a class="btn btn-outline" href="tel:6362112066" onclick="playSfx('action')">
+          📞 BOOK SCAN (6362112066)
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Scanner HUD Frame (Clean Video Player Only) -->
+    <div class="scan-frame reveal" id="scanFrame" title="Diagnostic Scan Visualizer">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <video class="hero-scan-video" id="heroScanVideo" autoplay loop muted playsinline disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" poster="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><rect width='100%' height='100%' fill='%2309101a'/></svg>">
+        <source src="hero-scan.mp4" type="video/mp4">
+        <source src="scan-video.mp4" type="video/mp4">
+        <source src="hero-video.mp4" type="video/mp4">
+        <source src="scan.mp4" type="video/mp4">
+      </video>
+      <canvas id="hero3d"></canvas>
+      <div class="scanline" aria-hidden="true"></div>
+      <div class="scan-caption">
+        <span id="scanCapRef">REF: MDC-SCAN-STREAM</span>
+        <span id="scanCapMode">MODE: VIDEO LOOP ACTIVE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modalities & Services Section -->
+<section id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">RADIOGRAPHY MODALITIES</div>
+      <h2>High Quality Advanced Imaging X-Ray Unit , Barium and Contrast Procedures</h2>
+      <p>24x7 Digital Radiography System equipped with low-dose digital imaging, Barium studies, and specialized contrast procedures.</p>
+    </div>
+
+    <div class="svc-grid">
+      <!-- Routine Digital X-Ray -->
+      <div class="glass-card svc-card reveal" onclick="openModalityModal('routine_xray')">
+        <div>
+          <span class="svc-tag">MODALITY // 01</span>
+          <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>
+          <h3>Routine Digital X-Ray</h3>
+          <p>Ultra-low dose digital radiography for chest, spine, trauma, skull, PNS, and orthopedics.</p>
+        </div>
+        <button class="btn-modal">VIEW DETAILS <span>→</span></button>
+      </div>
+
+      <!-- Barium Studies -->
+      <div class="glass-card svc-card reveal" onclick="openModalityModal('barium')">
+        <div>
+          <span class="svc-tag">MODALITY // 02</span>
+          <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <h3>Barium Contrast Studies</h3>
+          <p>Specialized GI contrast imaging including Barium Swallow, Meal, BMFT, and Barium Enema.</p>
+        </div>
+        <button class="btn-modal">VIEW DETAILS <span>→</span></button>
+      </div>
+
+      <!-- Urological Radiography -->
+      <div class="glass-card svc-card reveal" onclick="openModalityModal('urological')">
+        <div>
+          <span class="svc-tag">MODALITY // 03</span>
+          <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <h3>Urological Radiography</h3>
+          <p>Precision IVP, MCU, RGU, and Loopogram procedures for renal and urinary tract evaluation.</p>
+        </div>
+        <button class="btn-modal">VIEW DETAILS <span>→</span></button>
+      </div>
+
+      <!-- Special Contrast Radiography -->
+      <div class="glass-card svc-card reveal" onclick="openModalityModal('special_contrast')">
+        <div>
+          <span class="svc-tag">MODALITY // 04</span>
+          <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2v6L4 20a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-12V2"/><path d="M9 2h6M6 15h12"/></svg>
+          <h3>Special Contrast X-Rays</h3>
+          <p>HSG (Hysterosalpingography), Fistulogram, Sinogram, Sialography, and Contrast Enema scans.</p>
+        </div>
+        <button class="btn-modal">VIEW DETAILS <span>→</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Home Visit X-Ray Featured Section -->
+<section id="homevisit" style="padding: 40px 0;">
+  <div class="wrap">
+    <div class="glass-card reveal" style="padding: 40px; border-color: var(--amber); background: linear-gradient(135deg, rgba(13,22,35,0.9), rgba(255,184,0,0.08));">
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center;">
+        <div>
+          <div style="display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono'; font-size: 11px; color: var(--amber); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px;">
+            <span>🛵 MAIN SERVICE</span>
+          </div>
+          <h2 style="font-size: 32px; color: var(--text-main); margin-bottom: 14px;">Home Visit X-Ray Service</h2>
+          <p style="color: var(--text-muted); font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+            Manha Diagnostic X Ray Center provides mobile digital X-Ray services directly at your home in Vijayapura. Essential for elderly care, bedridden patients, orthopedics, or homebound emergencies.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+            <a class="btn btn-amber" href="tel:6362112066" onclick="playSfx('action')">
+              📞 BOOK HOME VISIT (6362112066)
+            </a>
+            <a class="btn btn-outline" href="https://wa.me/919980362546" target="_blank" rel="noopener" onclick="playSfx('action')">
+              💬 WHATSAPP INQUIRY
+            </a>
+          </div>
+        </div>
+        <div style="background: rgba(7,11,18,0.7); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 24px;">
+          <h4 style="font-family: 'IBM Plex Mono'; font-size: 13px; color: var(--cyan); margin-bottom: 12px;">WHY BOOK HOME VISIT X-RAY?</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--text-main);">
+            <li style="display:flex; gap:8px;">✓ <span>Doorstep convenience for non-ambulatory patients</span></li>
+            <li style="display:flex; gap:8px;">✓ <span>High-resolution mobile digital X-Ray equipment</span></li>
+            <li style="display:flex; gap:8px;">✓ <span>Same-day digital radiologist report delivery</span></li>
+            <li style="display:flex; gap:8px;">✓ <span>Gentle &amp; professional diagnostic technician team</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Procedure Directory Section -->
+<section id="ratechart">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">PROCEDURE DIRECTORY</div>
+      <h2>Radiography &amp; Contrast Procedures</h2>
+      <p>Directory of digital radiography, Barium, and special contrast procedures conducted at Manha Diagnostic X Ray Center.</p>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="glass-card reveal" style="padding: 24px; margin-bottom: 32px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;">
+        <div style="flex: 1; min-width: 260px;">
+          <input type="text" id="rateSearchInput" class="hud-input" style="width: 100%;" placeholder="🔍 Search procedure by name (e.g. Spine, Barium, HSG, Chest)..." onkeyup="filterRateChart()">
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="rateCatFilter">
+          <button class="chip active" onclick="setRateCategory('all', this)">All Procedures (30)</button>
+          <button class="chip" onclick="setRateCategory('routine', this)">Routine X-Ray (17)</button>
+          <button class="chip" onclick="setRateCategory('barium', this)">Barium Studies (4)</button>
+          <button class="chip" onclick="setRateCategory('contrast', this)">Special Contrast (9)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rate Chart Grid Container -->
+    <div id="rateChartGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;" class="reveal">
+      <!-- Dynamic Procedure Cards rendered via JavaScript -->
+    </div>
+  </div>
+</section>
+
+<!-- Smart Symptom-to-Test Matcher Tool -->
+<section id="matcher">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">INTERACTIVE GUIDED TOOL</div>
+      <h2>Smart Diagnostic Test Finder</h2>
+      <p>Select your health requirement or symptom focus to view recommended diagnostic protocols.</p>
+    </div>
+
+    <div class="matcher-section glass-card reveal">
+      <div class="matcher-title">
+        <h3 style="font-size:20px; color:var(--text-main);">Select Diagnostic Requirement:</h3>
+        <span class="mono" style="font-size:12px; color:var(--cyan);">● INSTANT MATCH ACTIVE</span>
+      </div>
+
+      <div class="symptom-chips" id="symptomContainer">
+        <button class="chip active" data-target="chest" onclick="selectSymptom('chest')">Chest &amp; Respiratory</button>
+        <button class="chip" data-target="spine" onclick="selectSymptom('spine')">Spine &amp; Back Discomfort</button>
+        <button class="chip" data-target="abdomen_xray" onclick="selectSymptom('abdomen_xray')">Abdomen &amp; KUB</button>
+        <button class="chip" data-target="joints" onclick="selectSymptom('joints')">Joint &amp; Bone Trauma</button>
+        <button class="chip" data-target="barium_match" onclick="selectSymptom('barium_match')">Gastrointestinal (Barium)</button>
+        <button class="chip" data-target="uro_gyn" onclick="selectSymptom('uro_gyn')">Urological &amp; Gyn (IVP/HSG)</button>
+      </div>
+
+      <div class="matcher-result" id="matcherResultBox">
+        <div class="res-box">
+          <label>RECOMMENDED PROCEDURE</label>
+          <div id="resModality">Chest PA Digital X-Ray</div>
+        </div>
+        <div class="res-box">
+          <label>PREPARATION REQUIREMENT</label>
+          <div id="resPrep" style="color:var(--amber);">No Fasting Required. Remove jewelry/metallic wear.</div>
+        </div>
+        <div class="res-box">
+          <label>REPORT TURNAROUND</label>
+          <div id="resTime">Same Day (Within 30 Mins)</div>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="tel:6362112066" style="padding:10px 16px; font-size:12px;">CALL TO BOOK (6362112066)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo Report Tracker HUD Section -->
+<section id="tracker">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">DIGITAL TELEMETRY &amp; REPORTS</div>
+      <h2>Instant Digital Report Tracker HUD</h2>
+      <p>Preview how digital radiography reports are generated with verified radiologist sign-off and instant metrics.</p>
+    </div>
+
+    <div class="report-hud-container">
+      <div class="glass-card report-input-panel reveal">
+        <h3 style="font-size:22px; margin-bottom:12px;">Track Your Scan Report</h3>
+        <p style="color:var(--text-muted); font-size:14.5px;">Enter your MDC Reference ID or click the demo button to view a live sample diagnostic readout.</p>
+        
+        <div class="hud-input-group">
+          <input type="text" class="hud-input" id="reportIdInput" value="MDC-9942-VIJAY" placeholder="Enter Ref ID...">
+          <button class="btn btn-primary" onclick="simulateReportFetch()" style="padding:14px 20px;">LOAD HUD</button>
+        </div>
+
+        <div style="margin-top:20px;">
+          <span class="mono" style="font-size:12px; color:var(--cyan); cursor:pointer;" onclick="simulateReportFetch()">
+            🔍 Quick Demo Ref: MDC-9942-VIJAY (Click to Load)
+          </span>
+        </div>
+      </div>
+
+      <div class="report-preview-box reveal" id="reportPreviewDisplay">
+        <div class="report-header-badge">
+          <span>MANHA DIAGNOSTIC HUD // RADIOGRAPHY READOUT</span>
+          <span style="color:var(--cyan);">STATUS: VERIFIED</span>
+        </div>
+        <div style="font-weight:700; font-size:16px; color:var(--text-main); margin-bottom:14px;" id="demoPatientName">
+          PATIENT: DEMO RECORD (REF: MDC-9942)
+        </div>
+        <div class="report-metric-row">
+          <span>SCAN ACQUISITION</span>
+          <span style="color:var(--cyan); font-weight:700;">DIGITAL RADIOGRAPH (HD)</span>
+        </div>
+        <div class="report-bar"><div class="report-fill" style="width:100%;"></div></div>
+
+        <div class="report-metric-row" style="margin-top:16px;">
+          <span>RADIATION DOSE EXPOSURE</span>
+          <span style="color:var(--cyan); font-weight:700;">0.02 mSv (LOW-DOSE DIGITAL)</span>
+        </div>
+        <div class="report-bar"><div class="report-fill" style="width:88%;"></div></div>
+
+        <div class="report-metric-row" style="margin-top:16px;">
+          <span>DICOM IMAGE MATRIX</span>
+          <span style="color:var(--amber); font-weight:700;">3000 x 3000 MATRIX (OPTIMAL)</span>
+        </div>
+        <div class="report-bar"><div class="report-fill" style="width:95%; background:var(--amber);"></div></div>
+
+        <div class="signed-badge">
+          <span>✓ DIGITALLY SIGNED BY IN-HOUSE RADIOLOGY PANEL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about">
+  <div class="wrap">
+    <div class="glass-card reveal" style="padding:48px; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;">
+      <div>
+        <div class="stars">★★★★★</div>
+        <blockquote style="font-size:24px; font-weight:600; line-height:1.35; margin-bottom:20px; color:var(--text-main);">
+          "Read every result the same way we'd want it read for our own family."
+        </blockquote>
+        <p style="color:var(--text-muted); font-size:15px; line-height:1.6;">
+          Manha Diagnostic X Ray Center provides 24x7 Digital Radiography, Specialized Home Visit X-Ray Service, Barium and contrast procedures in Meenaxi Chowk, Vijayapura with uncompromised accuracy, thorough care, and patient-first dedication.
+        </p>
+      </div>
+      <div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:16px;">
+          <li style="display:flex; gap:14px; align-items:center; font-size:15px;">
+            <span style="color:var(--cyan); font-weight:700; font-family:'IBM Plex Mono';">01 //</span>
+            <span>Trusted 24x7 Digital Radiography centre in Vijayapura</span>
+          </li>
+          <li style="display:flex; gap:14px; align-items:center; font-size:15px;">
+            <span style="color:var(--cyan); font-weight:700; font-family:'IBM Plex Mono';">02 //</span>
+            <span>Central location at Meenaxi Chowk (Mirji Building)</span>
+          </li>
+          <li style="display:flex; gap:14px; align-items:center; font-size:15px;">
+            <span style="color:var(--cyan); font-weight:700; font-family:'IBM Plex Mono';">03 //</span>
+            <span>High Quality Advanced Imaging X-Ray Unit , Barium and Contrast Procedures</span>
+          </li>
+          <li style="display:flex; gap:14px; align-items:center; font-size:15px;">
+            <span style="color:var(--amber); font-weight:700; font-family:'IBM Plex Mono';">04 //</span>
+            <span>Specialized Home Visit X-Ray Service at your doorstep</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Patient Reviews Section -->
+<section id="reviews">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">VERIFIED FEEDBACK</div>
+      <h2>5.0 / 5.0 Rated by Patients in Vijayapura</h2>
+      <p>Read real patient experiences from our Meenaxi Chowk facility.</p>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="glass-card review-card reveal">
+        <div class="review-header">
+          <div>
+            <div class="stars">★★★★★</div>
+            <div style="font-weight:700; font-size:16px;">Verified Resident</div>
+          </div>
+          <span class="review-badge">5.0 RATING</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:14.5px;">
+          "Prompt service and very clean facility at Meenaxi Chowk. Home visit X-ray was very helpful for my elderly parent. Highly recommended!"
+        </p>
+      </div>
+
+      <div class="glass-card review-card reveal">
+        <div class="review-header">
+          <div>
+            <div class="stars">★★★★★</div>
+            <div style="font-weight:700; font-size:16px;">Verified Patient</div>
+          </div>
+          <span class="review-badge">PATIENT CARE</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:14.5px;">
+          "Staff is polite, quick, and very supportive. Diagnostic X-ray reports were delivered promptly and explained clearly."
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact & Location Section -->
+<section id="contact">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">LOCATION &amp; CONTACT DESK</div>
+      <h2>Reach us directly at Meenaxi Chowk</h2>
+      <p>Call or WhatsApp our front desk anytime for instant assistance.</p>
+    </div>
+
+    <div class="contact-grid glass-card reveal">
+      <div class="contact-panel dark">
+        <h3 style="font-size:24px; margin-bottom:14px; color:var(--text-main);">Facility Details</h3>
+        <p style="color:var(--text-muted); font-size:14.5px;">Mirji Building, near Meenaxi Chowk, Vijayapura.</p>
+
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.902.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.908.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <div>
+              <span class="cl-k">PRIMARY PHONE (LANDLINE)</span>
+              <span class="cl-v"><a href="tel:08352324613" style="color:var(--cyan);">08352324613</a></span>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.902.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.908.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <div>
+              <span class="cl-k">BOOKING / MOBILE LINE</span>
+              <span class="cl-v"><a href="tel:6362112066">6362112066</a></span>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <div>
+              <span class="cl-k">ADDRESS</span>
+              <span class="cl-v">Mirji Building, RPH6+6P5, Minakshi Rd, Shahu Nagar, Vijayapura 586101</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="contact-panel">
+        <h3 style="font-size:24px; margin-bottom:14px; color:var(--text-main);">Centre Commitment</h3>
+        <div style="font-family:'Space Grotesk'; font-size:22px; color:var(--cyan); font-weight:700; margin-bottom:16px;">
+          MEENAXI CHOWK, VIJAYAPURA
+        </div>
+        <p style="color:var(--text-muted); font-size:14.5px; margin-bottom:28px;">
+          Manha Diagnostic X Ray Center provides 24x7 Digital Radiography, Home Visit X-Ray Service, Barium and contrast procedures in Meenaxi Chowk — read every result the same way we'd want it read for our own family.
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <a class="btn btn-primary" href="tel:08352324613" style="justify-content:center;">
+            CALL 08352324613
+          </a>
+          <a class="btn btn-amber" href="https://wa.me/919980362546" target="_blank" rel="noopener" style="justify-content:center;">
+            MESSAGE ON WHATSAPP (9980362546)
+          </a>
+          <a class="btn btn-outline" href="tel:6362112066" style="justify-content:center;">
+            📞 CALL TO BOOK (6362112066)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Floating HUD Dock -->
+<div class="floating-hud-dock">
+  <a class="dock-btn" href="tel:08352324613" title="Call Front Desk (08352324613)" onclick="playSfx('action')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.902.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.908.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    <span class="dock-label">Call 08352324613</span>
+  </a>
+  <a class="dock-btn" href="https://wa.me/919980362546" target="_blank" rel="noopener" title="WhatsApp Chat (9980362546)" onclick="playSfx('action')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span class="dock-label">WhatsApp 9980362546</span>
+  </a>
+</div>
+
+<!-- Modality Details Modal Overlay -->
+<div class="modal-overlay" id="modalityModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close modal">✕</button>
+    <div style="font-family:'IBM Plex Mono'; font-size:12px; color:var(--cyan); margin-bottom:8px;" id="modalTag">
+      MODALITY SPECS
+    </div>
+    <h3 style="font-size:26px; margin-bottom:14px; color:var(--text-main);" id="modalTitle">Digital X-Ray</h3>
+    <p style="color:var(--text-muted); font-size:15px; margin-bottom:20px; line-height:1.6;" id="modalDesc">
+      Low-radiation high resolution digital radiography for quick trauma and general chest scans.
+    </p>
+
+    <div style="background:rgba(7,11,18,0.6); border:1px solid var(--panel-border); border-radius:6px; padding:18px; margin-bottom:24px;">
+      <div style="font-family:'IBM Plex Mono'; font-size:12px; color:var(--amber); margin-bottom:8px;">PREPARATION &amp; FASTING</div>
+      <div style="font-size:14px; color:var(--text-main);" id="modalPrep">No special preparation required. Wear loose comfortable clothing.</div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-family:'IBM Plex Mono'; font-size:13px; color:var(--cyan);" id="modalTime">Turnaround: 30 Mins</span>
+      <a class="btn btn-primary" href="tel:6362112066" style="padding:10px 20px;">CALL TO BOOK (6362112066)</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-row">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <img src="logo.jpg" alt="Manha Diagnostic X Ray Center Logo" class="brand-logo-img" style="width:38px; height:38px;">
+      <div>
+        <div style="font-family:'Space Grotesk'; font-weight:700; font-size:16px; color:var(--text-main);">MANHA DIAGNOSTIC X RAY CENTER</div>
+        <div class="mono" style="font-size:11.5px; margin-top:2px;">Meenaxi Chowk, Vijayapura, Karnataka 586101</div>
+      </div>
+    </div>
+    <div class="mono" style="font-size:11.5px; color:var(--cyan);">TESTED WITH CARE · REPORTED WITH ACCURACY</div>
+  </div>
+</footer>
+
+<!-- JavaScript Logic -->
+<script>
+  /* ---------- Theme Switcher ---------- */
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeText = document.getElementById('themeText');
+
+  themeBtn.addEventListener('click', () => {
+    const current = htmlEl.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', next);
+    themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+    themeText.textContent = next === 'dark' ? 'LIGHT' : 'DARK';
+    playSfx('click');
+  });
+
+  /* ---------- Hero Video Scanner / 3D Fallback Handler ---------- */
+  const heroScanVid = document.getElementById('heroScanVideo');
+  const hero3dCanvas = document.getElementById('hero3d');
+  const scanCapRef = document.getElementById('scanCapRef');
+  const scanCapMode = document.getElementById('scanCapMode');
+
+  if(heroScanVid) {
+    heroScanVid.addEventListener('playing', () => {
+      if(hero3dCanvas) hero3dCanvas.style.display = 'none';
+      if(scanCapMode) scanCapMode.textContent = 'MODE: VIDEO LOOP ACTIVE';
+    });
+    heroScanVid.addEventListener('error', () => {
+      if(hero3dCanvas) hero3dCanvas.style.display = 'block';
+      if(scanCapMode) scanCapMode.textContent = 'MODE: 3D HOLOSCAN HUD';
+    });
+  }
+
+  /* ---------- Web Audio Synthesizer SFX ---------- */
+  let sfxEnabled = true;
+  const sfxBtn = document.getElementById('sfxToggleBtn');
+  const sfxIcon = document.getElementById('sfxIcon');
+
+  sfxBtn.addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    sfxBtn.style.opacity = sfxEnabled ? '1' : '0.5';
+    sfxIcon.textContent = sfxEnabled ? '🔊' : '🔇';
+  });
+
+  function playSfx(type) {
+    if(!sfxEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if(type === 'click') {
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } else if(type === 'action') {
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+      }
+    } catch(e) {}
+  }
+
+  /* ---------- Mobile Navigation Toggle ---------- */
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  menuToggle.addEventListener('click', () => {
+    const isActive = mobileNav.classList.toggle('active');
+    menuToggle.classList.toggle('active', isActive);
+    document.body.style.overflow = isActive ? 'hidden' : '';
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('active');
+      menuToggle.classList.remove('active');
+      document.body.style.overflow = '';
+    });
+  });
+
+  /* ---------- Scroll Reveal ---------- */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('in'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  /* ---------- Fallback Particle Canvas Background ---------- */
+  (function initFallbackCanvas() {
+    const canvas = document.getElementById('fallbackCanvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for(let i=0; i<45; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2 + 1,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.1
+      });
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if(p.x < 0) p.x = width;
+        if(p.x > width) p.x = 0;
+        if(p.y < 0) p.y = height;
+        if(p.y > height) p.y = 0;
+
+        ctx.fillStyle = `rgba(0, 242, 254, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(render);
+    }
+    render();
+  })();
+
+  /* ---------- Three.js 3D Holographic Scanner Hero ---------- */
+  (function initThreeScene() {
+    const canvas = document.getElementById('hero3d');
+    const frame = document.getElementById('scanFrame');
+    if(!canvas || typeof THREE === 'undefined') return;
+
+    let renderer, scene, camera, group, dnaGroup;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch(e) { return; }
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, frame.clientWidth / frame.clientHeight, 0.1, 100);
+    camera.position.z = 7;
+
+    function resize() {
+      const w = frame.clientWidth, h = frame.clientHeight;
+      if(w === 0 || h === 0) return;
+      renderer.setSize(w, h, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    group = new THREE.Group();
+    scene.add(group);
+
+    // Outer wireframe lattice
+    const coreGeo = new THREE.IcosahedronGeometry(2.2, 1);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.45 });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    group.add(core);
+
+    // Inner glowing core
+    const innerGeo = new THREE.IcosahedronGeometry(1.2, 0);
+    const innerMat = new THREE.MeshBasicMaterial({ color: 0xffb800, wireframe: true, transparent: true, opacity: 0.35 });
+    const inner = new THREE.Mesh(innerGeo, innerMat);
+    group.add(inner);
+
+    // Dynamic 3D DNA Helix representation
+    dnaGroup = new THREE.Group();
+    const dnaMat1 = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+    const dnaMat2 = new THREE.MeshBasicMaterial({ color: 0xffb800 });
+    const sphereGeo = new THREE.SphereGeometry(0.06, 8, 8);
+
+    for(let i = -15; i <= 15; i++) {
+      const y = i * 0.14;
+      const angle = i * 0.35;
+      const x1 = Math.cos(angle) * 0.9;
+      const z1 = Math.sin(angle) * 0.9;
+      const x2 = Math.cos(angle + Math.PI) * 0.9;
+      const z2 = Math.sin(angle + Math.PI) * 0.9;
+
+      const n1 = new THREE.Mesh(sphereGeo, dnaMat1);
+      n1.position.set(x1, y, z1);
+      dnaGroup.add(n1);
+
+      const n2 = new THREE.Mesh(sphereGeo, dnaMat2);
+      n2.position.set(x2, y, z2);
+      dnaGroup.add(n2);
+    }
+    group.add(dnaGroup);
+
+    // Scan plane
+    const sliceGeo = new THREE.CircleGeometry(2.4, 32);
+    const sliceMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
+    const slice = new THREE.Mesh(sliceGeo, sliceMat);
+    slice.rotation.x = Math.PI / 2;
+    scene.add(slice);
+
+    // Interactive rotation controls
+    let isDragging = false, previousMouseX = 0, previousMouseY = 0;
+
+    frame.addEventListener('mousedown', (e) => { isDragging = true; previousMouseX = e.clientX; previousMouseY = e.clientY; });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    frame.addEventListener('mousemove', (e) => {
+      if(!isDragging) return;
+      const deltaX = e.clientX - previousMouseX;
+      const deltaY = e.clientY - previousMouseY;
+      group.rotation.y += deltaX * 0.01;
+      group.rotation.x += deltaY * 0.01;
+      previousMouseX = e.clientX;
+      previousMouseY = e.clientY;
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      group.rotation.y += 0.005;
+      dnaGroup.rotation.y += 0.01;
+      slice.position.y = Math.sin(t * 1.2) * 1.8;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+
+  /* ---------- Official Procedure Directory Data & Logic ---------- */
+  const rateChartData = [
+    // Routine X-Rays
+    { id: "chest-pa", name: "Chest PA", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "kub", name: "KUB (Kidney, Ureter, Bladder)", category: "routine", catName: "Routine X-Ray", prep: "Bowel prep recommended" },
+    { id: "erect-abdomen", name: "Erect Abdomen", category: "routine", catName: "Routine X-Ray", prep: "4-6 Hours Fasting" },
+    { id: "mastoids-bl", name: "Mastoids B/L", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "pns", name: "PNS (Paranasal Sinuses)", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "pelvis", name: "Pelvis", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "shoulder-ap-axial", name: "Shoulder AP/Axial", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "ls-spine", name: "L.S.Spine AP/Lateral", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "cervical-spine", name: "Cervical Spine", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "tl-spine", name: "T. L. Spine", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "skull", name: "Skull", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "hand", name: "Hand", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "knee-ap-lateral", name: "Knee AP/Lateral", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "ankle-ap-lateral", name: "Ankle AP/Lateral", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "whole-spine", name: "Whole Spine", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "single-view", name: "Single View", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+    { id: "double-view", name: "Double View", category: "routine", catName: "Routine X-Ray", prep: "No Fasting Required" },
+
+    // Barium Contrast Studies
+    { id: "barium-swallow", name: "Barium Swallow", category: "barium", catName: "Barium Study", prep: "Overnight Fasting Required" },
+    { id: "barium-meal", name: "Barium Meal", category: "barium", catName: "Barium Study", prep: "8 Hours Fasting Required" },
+    { id: "bmft", name: "Barium Follow Through (BMFT)", category: "barium", catName: "Barium Study", prep: "10-12 Hours Fasting Required" },
+    { id: "barium-enema", name: "Barium Enema", category: "barium", catName: "Barium Study", prep: "Bowel Prep & Fasting Required" },
+
+    // Special Contrast Procedures
+    { id: "contrast-enema", name: "Contrast Enema", category: "contrast", catName: "Special Contrast", prep: "Bowel Prep Required" },
+    { id: "hsg", name: "HSG (Hysterosalpingography)", category: "contrast", catName: "Special Contrast", prep: "Day 7-10 Post-Menstrual" },
+    { id: "ivp", name: "IVP (Intravenous Pyelography)", category: "contrast", catName: "Special Contrast", prep: "Overnight Fasting & Laxative Prep" },
+    { id: "mcu", name: "MCU (Micturating Cystourethrography)", category: "contrast", catName: "Special Contrast", prep: "Urine Culture Required" },
+    { id: "rgu", name: "RGU (Retrograde Urethrogram)", category: "contrast", catName: "Special Contrast", prep: "No Fasting Required" },
+    { id: "fistulogram", name: "Fistulogram", category: "contrast", catName: "Special Contrast", prep: "Clean Area Prep" },
+    { id: "sinogram", name: "Sinogram", category: "contrast", catName: "Special Contrast", prep: "Clean Area Prep" },
+    { id: "sialography", name: "Sialography", category: "contrast", catName: "Special Contrast", prep: "NPO 2 Hours Prior" },
+    { id: "loopogram", name: "Loopogram", category: "contrast", catName: "Special Contrast", prep: "Stoma Prep Required" }
+  ];
+
+  let currentCategory = 'all';
+
+  function renderRateChart() {
+    const grid = document.getElementById('rateChartGrid');
+    if(!grid) return;
+    const query = (document.getElementById('rateSearchInput')?.value || '').toLowerCase().trim();
+
+    const filtered = rateChartData.filter(item => {
+      const matchCat = currentCategory === 'all' || item.category === currentCategory;
+      const matchQuery = !query || item.name.toLowerCase().includes(query) || item.catName.toLowerCase().includes(query);
+      return matchCat && matchQuery;
+    });
+
+    if(filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-muted);" class="glass-card">No diagnostic procedures found matching "${query}". Call front desk for scan enquiries.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <span style="font-family: 'IBM Plex Mono'; font-size: 10px; color: var(--cyan); letter-spacing: 0.08em; background: rgba(0,242,254,0.08); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--panel-border);">${item.catName.toUpperCase()}</span>
+          </div>
+          <h4 style="font-size: 16.5px; margin-bottom: 8px; color: var(--text-main);">${item.name}</h4>
+          <p style="font-size: 12px; color: var(--text-muted); font-family: 'IBM Plex Mono';">📋 Prep: ${item.prep}</p>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 8px;">
+          <a class="btn btn-primary" href="tel:6362112066" style="padding: 6px 12px; font-size: 11px; flex: 1; justify-content: center;" onclick="playSfx('action')">BOOK SCAN (6362112066)</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setRateCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('#rateCatFilter .chip').forEach(c => c.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    renderRateChart();
+    playSfx('click');
+  }
+
+  function filterRateChart() {
+    renderRateChart();
+  }
+
+  // Initial Rate Chart Render
+  document.addEventListener('DOMContentLoaded', renderRateChart);
+  renderRateChart();
+
+  /* ---------- Smart Symptom-to-Test Matcher Data & Logic ---------- */
+  const matcherData = {
+    chest: { modality: "Chest PA Digital X-Ray", prep: "No Fasting Required. Remove jewelry/metallic wear.", time: "Instant (Within 20 Mins)" },
+    spine: { modality: "L.S. Spine / Cervical / Whole Spine X-Ray", prep: "No Fasting Required. Wear comfortable attire.", time: "Instant (Within 30 Mins)" },
+    abdomen_xray: { modality: "KUB / Erect Abdomen X-Ray or IVP", prep: "Fast 4-6 hours. Bowel prep for IVP.", time: "Same Day (Within 1 Hour)" },
+    joints: { modality: "Knee / Shoulder / Hand / Ankle AP/Lateral", prep: "No Fasting Required. Fasting not needed.", time: "Instant (Within 20 Mins)" },
+    barium_match: { modality: "Barium Meal / BMFT / Barium Swallow / Barium Enema", prep: "8-12 Hours Overnight Fasting Required.", time: "Same Day (Reports by Afternoon)" },
+    uro_gyn: { modality: "HSG / MCU / RGU / Loopogram", prep: "Follow specific procedure pre-medication protocol.", time: "Same Day (Within 2 Hours)" }
+  };
+
+  function selectSymptom(key) {
+    document.querySelectorAll('.symptom-chips .chip').forEach(c => c.classList.remove('active'));
+    const targetChip = document.querySelector(`.chip[data-target="${key}"]`);
+    if(targetChip) targetChip.classList.add('active');
+
+    const data = matcherData[key];
+    if(data) {
+      document.getElementById('resModality').textContent = data.modality;
+      document.getElementById('resPrep').textContent = data.prep;
+      document.getElementById('resTime').textContent = data.time;
+      playSfx('click');
+    }
+  }
+
+  /* ---------- Modality Detail Modal Logic ---------- */
+  const modalData = {
+    routine_xray: { title: "Routine Digital Radiography", tag: "MODALITY // ROUTINE X-RAY", desc: "Ultra-low dose digital radiography for chest, skull, spine, pelvis, KUB, mastoids, PNS, and joint trauma scans.", prep: "No special diet fasting required for general X-rays. Remove metallic items or jewelry around scan area.", time: "Instant (Within 20 Minutes)" },
+    barium: { title: "Barium Fluoroscopy & Contrast Series", tag: "MODALITY // BARIUM STUDIES", desc: "Specialized gastrointestinal tract contrast studies including Barium Swallow, Barium Meal, BMFT, and Barium Enema.", prep: "Overnight fasting (NPO) required. Avoid solid foods and milk products 8-12 hours before test.", time: "Same Day Delivery" },
+    urological: { title: "Urological & Renal Contrast Radiography", tag: "MODALITY // UROLOGY SCAN", desc: "Advanced urinary system evaluations including IVP, MCU, RGU, and Loopogram.", prep: "Laxative prep and overnight fasting required for IVP. Urine culture report needed for MCU/RGU.", time: "Same Day (Within 2 Hours)" },
+    special_contrast: { title: "Specialized Gynecological & Tract Contrast", tag: "MODALITY // SPECIAL CONTRAST", desc: "High precision specialized procedure scans including HSG, Fistulogram, Sinogram, Sialography, and Contrast Enema.", prep: "Follow specific radiologist instructions provided upon booking.", time: "Same Day Delivery" }
+  };
+
+  function openModalityModal(key) {
+    const data = modalData[key];
+    if(!data) return;
+    document.getElementById('modalTitle').textContent = data.title;
+    document.getElementById('modalTag').textContent = data.tag;
+    document.getElementById('modalDesc').textContent = data.desc;
+    document.getElementById('modalPrep').textContent = data.prep;
+    document.getElementById('modalTime').textContent = "Report Time: " + data.time;
+
+    document.getElementById('modalityModal').classList.add('active');
+    playSfx('action');
+  }
+
+  function closeModal() {
+    document.getElementById('modalityModal').classList.remove('active');
+    playSfx('click');
+  }
+
+  /* ---------- Demo Report Simulator HUD ---------- */
+  function simulateReportFetch() {
+    const inputVal = document.getElementById('reportIdInput').value || 'MDC-9942-VIJAY';
+    const patientDisplay = document.getElementById('demoPatientName');
+    patientDisplay.textContent = `PATIENT: VERIFIED RECORD (${inputVal.toUpperCase()})`;
+    
+    const previewBox = document.getElementById('reportPreviewDisplay');
+    previewBox.style.transform = 'scale(1.02)';
+    setTimeout(() => previewBox.style.transform = 'scale(1)', 200);
+    playSfx('action');
+  }
+</script>
+</body>
+</html>
